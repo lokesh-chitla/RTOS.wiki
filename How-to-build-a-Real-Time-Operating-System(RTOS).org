@@ -1,0 +1,120 @@
+This note is an attempt to demystify an RTOS scheduler by building one.
+
+To start with, we will touch base on what a pre-emptive scheduler is and finally implement one for ARM Cortex-m cores.
+Most of the discussion is architecture agnostic. However, the scheduler we implement relies heavily upon the processor architecture.
+
+That isn’t a problem, we would discuss in detail the ARM cortex-m internals necessary to implement the scheduler.
+If you are someone who already understands how pre-emptive schedulers work, you could skip a few sections and start from Intuition for *Building a pre-emptive scheduler.*
+
+*What is a pre-emptive scheduler?*
+
+Assume that we intend to toggle two LEDs at 1 Second and 2 Second intervals respectively. Below is a bare-metal approach(without timers) of doing it:
+
+#+BEGIN_QUOTE
+int main()
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+{
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+    while(1)
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+    {
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        LED1_TURN_ON();
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        LED2_TURN_ON();
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        delay_seconds(1);
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        LED1_TURN_OFF();
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        delay_seconds(1);
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        LED1_TURN_ON();
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        LED2_TURN_OFF();
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        delay_seconds(1);
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        LED1_TURN_OFF();
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+        delay_seconds(1);
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+    }
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+    return 0;
+
+#+END_QUOTE
+#+BEGIN_QUOTE
+}
+
+#+END_QUOTE
+
+
+In this approach, a decision about LED states needs to be taken at an interval of the highest common factor of the delays(in the above example it is 1 second). It is cumbersome to design with this approach if the number of LEDs is large.
+
+Also, adding a newer LED(with a different blink rate) needs considerable re-work of the older code. Hence, this approach is not scalable.
+
+This solution could have been much simpler if there was a possibility of having multiple “main()” functions with each main function dedicated to a LED.
+A pre-emptive scheduler is a software abstraction that provides access to an illusion of multiple “main()” functions.
+
+Each such “main()” function is called a task. With the help of a pre-emptive scheduler the above code can be written as below:
+
+
