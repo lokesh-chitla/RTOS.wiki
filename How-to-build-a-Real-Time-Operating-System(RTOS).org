@@ -117,4 +117,20 @@ A pre-emptive scheduler is a software abstraction that provides access to an ill
 
 Each such “main()” function is called a task. With the help of a pre-emptive scheduler the above code can be written as below:
 
+To add a new LED we add a new task. This opens up the possibility for multi-tasking.
 
+The use of a pre-emptive scheduler can simplify the design of what would otherwise be a complex software application:
+
+1. Multitasking allows the complex application to be partitioned into a set of smaller and more manageable tasks.
+1. The partitioning can result in easier software testing, work breakdown within teams, and code reuse.
+1. Complex timing and sequencing details can be removed from the application code and become the responsibility of the operating system.
+
+A pre-emptive scheduler forms the heart of an RTOS.
+
+*Illusion of Multitasking*
+
+A conventional processor can only execute a single task at a time — but by rapidly switching between tasks an RTOS can make it appear as if each task is executing concurrently. This is depicted by the diagram below which shows the execution pattern of three tasks with respect to time.
+
+The task names are color-coded and written down the left hand. Time moves from left to right, with the colored lines showing which task is executing at any particular time. The upper diagram demonstrates the perceived concurrent execution pattern, and the lower the actual multitasking execution pattern.
+
+[[https://miro.medium.com/max/1050/1*I8ehON--lFwAHemFjMktoQ.png]]
